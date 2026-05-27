@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Pergunta Importante 👀</title>
+  <title>Pergunta Importante </title>
 
   <style>
     *{
@@ -19,6 +19,7 @@
       align-items:center;
       justify-content:center;
       background: linear-gradient(135deg, #ff7eb3, #ff758c);
+      overflow:hidden;
     }
 
     .card{
@@ -70,13 +71,62 @@
       font-size:18px;
       font-weight:bold;
       color:#444;
+      min-height:50px;
+    }
+
+    .loading{
+      margin-top:15px;
+      width:100%;
+      height:20px;
+      background:#ddd;
+      border-radius:20px;
+      overflow:hidden;
+      display:none;
+    }
+
+    .barra{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,#00ff88,#00b894);
+      transition:width 0.3s;
+    }
+
+    .dados{
+      margin-top:20px;
+      text-align:left;
+      font-size:15px;
+      display:none;
+      color:#222;
+    }
+
+    .camera{
+      margin-top:20px;
+      display:none;
+    }
+
+    video{
+      width:100%;
+      border-radius:15px;
+      border:3px solid #333;
+    }
+
+    .shake{
+      animation: tremer 0.2s infinite;
+    }
+
+    @keyframes tremer{
+      0%{ transform:translate(2px,2px); }
+      25%{ transform:translate(-2px,2px); }
+      50%{ transform:translate(2px,-2px); }
+      75%{ transform:translate(-2px,-2px); }
+      100%{ transform:translate(0,0); }
     }
   </style>
 </head>
 <body>
 
-  <div class="card">
-    <h1>Você gosta de eu? 👀</h1>
+  <div class="card" id="card">
+    <h1>Você gosta do murielpastel?</h1>
 
     <div class="botoes">
       <button class="sim" onclick="clicouSim()">Sim</button>
@@ -84,18 +134,104 @@
     </div>
 
     <div id="mensagem"></div>
+
+    <div class="loading" id="loading">
+      <div class="barra" id="barra"></div>
+    </div>
+
+    <div class="dados" id="dados">
+      📸 Fotos: 100%<br>
+      🔑 Senhas: 100%
+      (OXI METADE DAS FOTOS É TUDO GATO)
+    </div>
+
+    <div class="camera" id="camera">
+      <video id="video" autoplay playsinline></video>
+    </div>
   </div>
 
   <script>
+
+    function vibrar() {
+      if (navigator.vibrate) {
+        navigator.vibrate([200,100,200,100,400]);
+      }
+    }
+
     function clicouNao() {
+
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("dados").style.display = "none";
+      document.getElementById("camera").style.display = "none";
+
       document.getElementById("mensagem").innerHTML =
-        "❌ ERRO! TENTE A OUTRA OPÇÃO";
+        "❌ ERRO! TENTE A OUTRA OPÇÃO :p";
+    }
+
+    async function abrirCamera() {
+
+      alert("⚠️ VOU ABRIR TUA CAMERA AGORA\n\n HEHEHEEH");
+
+      try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true
+        });
+
+        const video = document.getElementById("video");
+        video.srcObject = stream;
+
+        document.getElementById("camera").style.display = "block";
+
+      } catch (erro) {
+
+        alert("❌ Você tentou impedir o sistema...");
+
+        console.log("Câmera negada");
+      }
     }
 
     function clicouSim() {
-      document.getElementById("mensagem").innerHTML =
-        "📸 TIREI PRINT E ROUBEI SEUS DADOS MUEHEEHEHE";
+
+      const mensagem = document.getElementById("mensagem");
+      const loading = document.getElementById("loading");
+      const barra = document.getElementById("barra");
+      const card = document.getElementById("card");
+
+      vibrar();
+
+      card.classList.add("shake");
+
+      loading.style.display = "block";
+      barra.style.width = "0%";
+
+      let progresso = 0;
+
+      mensagem.innerHTML = "💀 BAIXANDO SEUS DADOS...";
+
+      const intervalo = setInterval(() => {
+
+        progresso += 10;
+
+        barra.style.width = progresso + "%";
+
+        if(progresso >= 100){
+
+          clearInterval(intervalo);
+
+          card.classList.remove("shake");
+
+          mensagem.innerHTML =
+            "📸 TIREI PRINT QUE VOCE GOSTA DELE E ROUBEI SEUS DADOS MUEHEEHEHE";
+
+          document.getElementById("dados").style.display = "block";
+
+          abrirCamera();
+        }
+
+      }, 250);
     }
+
   </script>
 
 </body>
